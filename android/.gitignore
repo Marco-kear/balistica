@@ -1,0 +1,4 @@
+build/
+tools/
+*.p12
+keystore.txt

@@ -1,0 +1,98 @@
+<title>Balistica 155 per Android</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Saira+Condensed:wght@600;700;800&display=swap">
+<style>
+/* Layout: una colonna stretta come la schermata di un'app; un solo pulsante d'azione in ottone */
+:root{
+  --bg:#0f140c; --panel:#18200f; --line:#2c3820; --fg:#eef1e8; --dim:#a6ae9b; --brass:#e8b931; --brass-ink:#1a1405; --ok:#8fd16f; --warn:#f08a3c;
+  --f-disp:"Saira Condensed","Arial Narrow",system-ui,sans-serif; --f-text:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --f-mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+html,body{background:var(--bg);color:var(--fg)}
+body{font-family:var(--f-text);font-size:15px;line-height:1.55;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 40px}
+.wrap{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+header{display:flex;gap:16px;align-items:center}
+header img{width:76px;height:76px;border-radius:18px;flex:none;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);font-weight:600}
+h1{font-family:var(--f-disp);font-weight:800;font-size:34px;line-height:1;letter-spacing:.02em;margin:4px 0 0;text-wrap:balance}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.facts div{padding:10px 8px;text-align:center;min-width:0}
+.facts div+div{border-left:1px solid var(--line)}
+.facts b{display:block;font-family:var(--f-disp);font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.facts span{font-size:11px;color:var(--dim)}
+#dl{appearance:none;border:0;border-radius:14px;background:var(--brass);color:var(--brass-ink);font-family:var(--f-disp);font-weight:800;font-size:22px;letter-spacing:.06em;text-transform:uppercase;padding:16px 18px;cursor:pointer;width:100%}
+#dl:hover{filter:brightness(1.06)}#dl:focus-visible{outline:3px solid var(--fg);outline-offset:3px}#dl:disabled{opacity:.55;cursor:default}
+#status{min-height:1.5em;font-size:14px;color:var(--dim);margin-top:-10px}
+#status.ok{color:var(--ok)}#status.warn{color:var(--warn)}
+h2{font-family:var(--f-disp);font-size:20px;letter-spacing:.04em;text-transform:uppercase;margin:0 0 8px;font-weight:700}
+ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:8px}
+ol li::marker{color:var(--brass);font-weight:600}
+.note{border-top:1px solid var(--line);padding-top:18px;display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--dim)}
+.note a{color:var(--brass)}
+code{font-family:var(--f-mono);font-size:12px;color:var(--fg);word-break:break-all}
+@media (max-width:380px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts div:nth-child(3){border-left:0}.facts div:nth-child(n+3){border-top:1px solid var(--line)}}
+</style>
+
+<div class="wrap">
+  <header>
+    <img src="{{ICON}}" alt="Icona di Balistica 155" width="76" height="76">
+    <div><div class="eyebrow">Simulatore di artiglieria</div><h1>Balistica 155</h1></div>
+  </header>
+
+  <div class="facts" aria-label="Dettagli dell'app">
+    <div><b>{{VERSION}}</b><span>versione</span></div>
+    <div><b>{{SIZE}} MB</b><span>dimensione</span></div>
+    <div><b>7.0+</b><span>Android</span></div>
+    <div><b>Offline</b><span>nessuna rete</span></div>
+  </div>
+
+  <button id="dl" type="button">Scarica per Android</button>
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <section>
+    <h2>Installazione</h2>
+    <ol>
+      <li>Tocca <strong>Scarica per Android</strong> e conferma: arriva il file <em>Balistica155-android.zip</em>.</li>
+      <li>Apri lo zip dalla notifica del download o dall'app <strong>File</strong> (cartella Download) e tocca <strong>Balistica155.apk</strong>.</li>
+      <li>La prima volta Android chiede il permesso di installare app da quella fonte: tocca <strong>Impostazioni</strong>, attiva <strong>Consenti da questa fonte</strong> e torna indietro.</li>
+      <li>Tocca <strong>Installa</strong>. Se Play Protect avvisa di uno sviluppatore sconosciuto, scegli <strong>Installa comunque</strong>.</li>
+      <li>Apri <strong>Balistica 155</strong> dall'elenco delle app.</li>
+    </ol>
+  </section>
+
+  <div class="note">
+    <p>Su iPhone o da computer puoi giocare nel browser: <a href="https://claude.ai/artifact/Np8eYH48iR5KhNvpCFjf6r" target="_blank" rel="noopener">apri la versione web</a>.</p>
+    <p>Se il download non parte dall'app Claude, apri questa pagina in Chrome e riprova.</p>
+    <p>Pacchetto <code>com.balistica.gioco</code> · impronta SHA-256 dell'APK:<br><code>{{SHA}}</code></p>
+  </div>
+</div>
+
+<script>
+(function(){
+  const btn=document.getElementById('dl'),st=document.getElementById('status');
+  const say=(t,c)=>{st.textContent=t;st.className=c||''};
+  let downloads=null,ready=false;
+  btn.disabled=true;say('Preparazione del download…');
+  const timer=setTimeout(()=>{if(!ready){say('Download non disponibile in questa vista: apri la pagina in Chrome per scaricare l\'app.','warn')}},10500);
+  if(window.claude&&window.claude.use){
+    window.claude.use('downloads').then(d=>{ready=true;clearTimeout(timer);downloads=d;
+      if(!d){say('Download non disponibile in questa vista: apri la pagina in Chrome per scaricare l\'app.','warn');return}
+      btn.disabled=false;say('');
+    }).catch(()=>{ready=true;clearTimeout(timer);say('Download non disponibile in questa vista: apri la pagina in Chrome per scaricare l\'app.','warn')});
+  }else{clearTimeout(timer);say('Apri questa pagina dal suo link su claude.ai per scaricare l\'app.','warn')}
+  let blob=null;
+  function payload(){if(blob)return blob;const b64=document.getElementById('zipdata').textContent.trim();const bin=atob(b64);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);blob=new Blob([u],{type:'application/zip'});return blob}
+  btn.addEventListener('click',async()=>{
+    if(!downloads)return;btn.disabled=true;say('Conferma il salvataggio del file…');
+    try{await downloads.save({filename:'Balistica155-android.zip',data:payload()});say('Scaricato. Ora apri lo zip e tocca Balistica155.apk per installare.','ok')}
+    catch(e){const c=e&&e.code;
+      if(c==='declined')say('Download annullato. Puoi riprovare quando vuoi.');
+      else if(c==='rate_limited')say('C\'è già una richiesta aperta: attendi un momento e riprova.','warn');
+      else if(c==='host_unavailable')say('Questa app non può salvare file: apri la pagina in Chrome e riprova.','warn');
+      else say('Non è stato possibile scaricare il file qui: apri la pagina in Chrome e riprova.','warn');}
+    finally{btn.disabled=!downloads}
+  });
+})();
+</script>
+<script type="application/octet-stream" id="zipdata">{{ZIPB64}}</script>

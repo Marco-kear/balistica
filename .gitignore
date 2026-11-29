@@ -1,0 +1,11 @@
+# file generati e strumenti scaricati (si ricreano con gli script)
+android/build/
+android/tools/
+pwa/build/
+/*.apk
+/*.zip
+# chiave di firma: non va mai nel repository
+*.p12
+*.jks
+keystore.txt
+__pycache__/

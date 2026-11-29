@@ -1,0 +1,356 @@
+<title>Balistica 155</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d1210">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Saira+Condensed:wght@500;600;700;800&display=swap">
+<style>
+/* Layout: gioco a schermo intero. Scena 3D sotto, interfaccia "strumentazione da campo" sopra. Look unico scuro. */
+:root{
+  color-scheme:dark;
+  --ink:#0d1210;--panel:rgba(13,18,16,.9);--panel2:rgba(255,255,255,.055);--line:rgba(225,232,214,.13);
+  --fg:#eef1e8;--dim:#a2ab98;--brass:#e8b931;--cyan:#6fd3e8;--amber:#f08a3c;--red:#e5483b;--ok:#7fd36a;--blue:#5b9bff;
+  --f-ui:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-disp:"Saira Condensed","Arial Narrow",system-ui,sans-serif;
+  --sl:max(14px,env(safe-area-inset-left,0px));--sr:max(14px,env(safe-area-inset-right,0px));
+}
+html,body{height:100%;margin:0;background:var(--ink);color:var(--fg);overflow:hidden;font-family:var(--f-ui);font-size:14px;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+[hidden]{display:none!important}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:default}
+button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.eyebrow{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.warn{color:#ff8a6a;font-style:normal}
+#fogov,#flash{position:fixed;inset:0;pointer-events:none;opacity:0}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.32) 100%)}
+#flare{position:fixed;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;overflow:hidden}
+#flare i{position:absolute;left:0;top:0;border-radius:50%;display:block}
+#flare i:nth-child(1){width:260px;height:260px;background:radial-gradient(circle,rgba(255,240,210,.5),rgba(255,200,140,.12) 35%,rgba(255,200,140,0) 70%)}
+#flare i:nth-child(2){width:70px;height:70px;background:radial-gradient(circle,rgba(140,200,255,.18),rgba(140,200,255,0) 70%)}
+#flare i:nth-child(3){width:36px;height:36px;background:radial-gradient(circle,rgba(255,180,120,.25),rgba(255,180,120,0) 70%)}
+#flare i:nth-child(4){width:120px;height:120px;border:2px solid rgba(160,220,255,.08);background:radial-gradient(circle,rgba(120,255,200,.06),rgba(0,0,0,0) 70%)}
+#flare i:nth-child(5){width:54px;height:54px;background:radial-gradient(circle,rgba(200,140,255,.14),rgba(0,0,0,0) 70%)}
+#fogov{background:#dfe4ea}#flash{background:#fff2cf}
+
+/* ---------- schermate ---------- */
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:calc(env(safe-area-inset-top,0px) + 18px) var(--sr) calc(env(safe-area-inset-bottom,0px) + 20px) var(--sl)}
+.scr.fade{background:linear-gradient(180deg,rgba(13,18,16,0) 0%,rgba(13,18,16,.35) 28%,rgba(13,18,16,.95) 58%)}
+.scr.solid{background:rgba(13,18,16,.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.wrap{width:100%;max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+#scrMenu{justify-content:flex-end}
+.logo{font-family:var(--f-disp);font-weight:800;font-size:clamp(56px,17vw,96px);line-height:.82;letter-spacing:.005em;text-transform:uppercase;margin:0}
+.logo span{display:block;font-size:.3em;letter-spacing:.32em;color:var(--brass);font-weight:700;margin-top:10px}
+.tag{color:var(--dim);font-size:13.5px;margin:0;max-width:44ch;line-height:1.5}
+.menu{display:grid;gap:8px}
+.mbtn{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel2)}
+.mbtn b{font-family:var(--f-disp);font-size:22px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.mbtn span{font-size:12px;color:var(--dim);text-align:right}
+.mbtn.pri{background:var(--brass);color:#17170e;border-color:var(--brass)}.mbtn.pri span{color:#3a3418}
+.hdr{display:flex;align-items:center;gap:12px}
+.hdr h2{margin:0;font-family:var(--f-disp);font-size:30px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;line-height:1}
+.back{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-size:18px;flex:none}
+.chap{display:flex;flex-direction:column;gap:8px;padding-top:6px}
+.chap h3{margin:0;font-family:var(--f-disp);font-size:22px;font-weight:700;letter-spacing:.03em;display:flex;flex-direction:column;gap:2px}
+.chap h3 span{font-family:var(--f-ui);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);font-weight:600}
+.chap p{margin:0;color:var(--dim);font-size:12.5px;line-height:1.5}
+.mlist{display:grid;gap:6px}
+.mis{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:var(--panel2)}
+.mis b{font-weight:600;font-size:14px}.mis span{grid-column:1;font-size:11.5px;color:var(--dim)}.mis i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;color:var(--brass);letter-spacing:.1em;font-size:14px}
+.mis.lock{opacity:.45}.mis.lock i{color:var(--dim);font-size:11px;letter-spacing:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:11.5px;font-weight:600;padding:5px 9px;border-radius:7px;background:var(--panel2);border:1px solid var(--line)}
+.brief{font-size:14.5px;line-height:1.6;margin:0;max-width:62ch}
+.forces{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.forces h4{margin:0 0 6px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.forces ul{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:13px}
+.forces b{color:var(--brass);font-variant-numeric:tabular-nums}
+.newbox{font-size:13px;color:var(--cyan)}
+.btn{height:50px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-weight:700;font-size:15px;padding:0 16px}
+.btn.pri{background:var(--brass);color:#17170e;border-color:var(--brass)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{display:flex;flex-direction:column;gap:8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);font-size:13px;font-weight:600}
+.seg button.on{background:var(--brass);color:#17170e;border-color:var(--brass)}
+.ars{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel2);display:flex;flex-direction:column;gap:6px}
+.ars header{display:flex;justify-content:space-between;align-items:baseline}.ars header b{font-family:var(--f-disp);font-size:20px;letter-spacing:.03em}.ars header span{color:var(--brass);font-weight:700;font-size:12px}
+.ars p{margin:0;font-size:12px;color:var(--dim)}.ars ul{margin:0;padding:0;list-style:none;display:grid;gap:3px;font-size:12.5px}
+.ars li span{color:var(--dim);margin-left:6px}.ars li b{display:inline-block;min-width:44px;color:var(--cyan)}.ars em{font-size:11.5px;color:var(--amber);font-style:normal}.ars.lock{opacity:.55}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(13,18,16,.92);z-index:40}
+#loading .sp{width:38px;height:38px;border-radius:50%;border:3px solid rgba(232,185,49,.25);border-top-color:var(--brass);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loadTxt{color:var(--dim);font-size:13px}
+
+/* ---------- battaglia ---------- */
+#bTop{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 8px) var(--sr) 8px var(--sl);
+  background:linear-gradient(180deg,rgba(13,18,16,.85),rgba(13,18,16,0));pointer-events:none}
+#bTop>*{pointer-events:auto}
+#bTop .ib{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:rgba(13,18,16,.7);font-size:17px;flex:none}
+#bTop .mid{flex:1;min-width:0;text-shadow:0 1px 2px #000}
+#bTurn{font-family:var(--f-disp);font-weight:700;font-size:20px;letter-spacing:.04em;line-height:1}
+#bObj{font-size:11.5px;color:var(--brass);font-weight:600}
+#bWx{font-size:11px;color:#dfe6d6;text-align:right;max-width:44%;text-shadow:0 1px 2px #000}
+#bSheet{position:fixed;left:0;right:0;bottom:0;max-height:70%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:10px var(--sr) calc(env(safe-area-inset-bottom,0px) + 12px) var(--sl)}
+#bSheet .in{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:9px}
+.mapw{position:relative}
+#tmap{width:100%;height:min(38vh,330px);min-height:190px;display:block;border-radius:10px;border:1px solid var(--line);background:#1a1f1b}
+.mapbtns{position:absolute;right:6px;bottom:6px;display:flex;gap:5px}
+.mapbtns button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:rgba(13,18,16,.8);font-size:15px;font-weight:700}
+.strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.strip::-webkit-scrollbar{display:none}
+.uc{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);min-width:84px;text-align:left}
+.uc b{font-family:var(--f-disp);font-size:17px;letter-spacing:.04em;color:var(--blue);line-height:1}.uc span{font-size:12px;font-weight:600}.uc small{font-size:10.5px;color:var(--ok)}
+.uc.on{border-color:var(--brass);background:rgba(232,185,49,.14)}.uc.rel small{color:var(--amber)}.uc.dead{opacity:.4}.uc.dead small{color:var(--red)}.uc.sup{opacity:.75}.uc.sup b{color:var(--dim)}.uc.sup small{color:var(--dim)}
+.uc.aa b{color:var(--cyan)}.uc.aa{border-style:dashed}.uc.aa.on{border-style:solid;border-color:var(--cyan);background:rgba(111,211,232,.12)}
+.mc{flex:none;display:grid;grid-template-columns:auto auto;align-items:baseline;gap:0 8px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);text-align:left}
+.mc b{font-family:var(--f-disp);font-size:16px;letter-spacing:.04em;color:var(--cyan)}.mc span{grid-column:1/3;font-size:10.5px;color:var(--dim)}.mc i{font-style:normal;font-size:12px;font-weight:700}
+.mc.on{border-color:var(--cyan);background:rgba(111,211,232,.12)}.mc:disabled{opacity:.35}
+#tInfo{font-size:12.5px;line-height:1.5;color:#d9dfd1}#tInfo b{color:var(--fg)}.mdesc{font-size:11.5px;color:var(--dim);margin-top:2px}
+.gun{display:grid;grid-template-columns:76px 1fr;gap:6px 10px;align-items:center}
+.gun .k{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.gun .v{font-family:var(--f-disp);font-size:20px;font-weight:700;letter-spacing:.02em;line-height:1.05}
+.gun .v small{display:block;font-family:var(--f-ui);font-size:10px;color:var(--dim);font-weight:500}
+.adj{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.adj button,.tg{height:36px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);font-weight:700;font-size:12.5px}
+.adj button:active{background:rgba(232,185,49,.25)}
+.tg.on{background:rgba(232,185,49,.18);border-color:var(--brass);color:var(--brass)}
+.row2{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#adjInfo{font-size:11px;color:var(--amber)}
+#prof{width:100%;height:74px;display:block;border-radius:8px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+.acts{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:7px}
+.acts .btn{height:52px;font-size:13.5px}
+#bFire{height:52px;border-radius:12px;border:0;background:var(--red);color:#fff;font-family:var(--f-disp);font-weight:800;font-size:25px;letter-spacing:.14em;box-shadow:0 6px 18px rgba(229,72,59,.3)}
+#bFire:disabled{background:#4a3431;color:#a08884;box-shadow:none}
+#bHint{font-size:11.5px;color:var(--amber);min-height:0}
+
+/* ---------- HUD di volo ---------- */
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+#hud .top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 8px) var(--sr) 0 var(--sl)}
+#hud .bot{position:absolute;left:0;right:0;bottom:0;padding:0 var(--sr) calc(env(safe-area-inset-bottom,0px) + 66px) var(--sl)}
+.bar{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:600;letter-spacing:.02em;margin-bottom:6px}
+.bar .st{color:var(--brass);white-space:nowrap}
+#hMach{font-size:10px;color:#e8eee0;margin:-2px 0 6px;opacity:.9}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+.blk h4{margin:0;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.blk .big{font-size:17px;font-weight:600;line-height:1.15;letter-spacing:-.01em;white-space:nowrap}
+.blk .row{display:flex;justify-content:space-between;gap:8px}
+.blk .lab{font-size:7.5px;letter-spacing:.06em;text-transform:uppercase;color:#dfe6d6;opacity:.85}
+.blk .sub{font-size:9px;color:#e8eee0;opacity:.9}
+.blk canvas{width:100%;height:56px;display:block;margin-top:2px}
+.c-traj h4,.c-traj .big{color:var(--brass)}.c-rho h4,.c-rho .big{color:var(--cyan)}.c-tmp h4,.c-tmp .big{color:var(--amber)}.c-wind h4,.c-wind .big{color:#fff}
+#tgt{position:fixed;left:0;top:0;pointer-events:none;font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--red);text-shadow:0 1px 2px #000;transform:translate(-50%,-50%);white-space:nowrap;text-align:center}
+#tgt i{display:block;width:22px;height:22px;margin:0 auto 2px;border:2px solid var(--red);border-radius:50%}
+#fctl{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;padding:0 var(--sr) calc(env(safe-area-inset-bottom,0px) + 12px) var(--sl)}
+.sg{display:flex;background:rgba(10,14,12,.65);border:1px solid var(--line);border-radius:10px;overflow:hidden;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sg button{background:none;border:0;padding:9px 8px;font-size:12.5px;font-weight:700;min-width:34px}
+.sg button.on{background:var(--brass);color:#16170f}
+.pill{background:rgba(10,14,12,.65);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:12.5px;font-weight:600;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#fpv{position:fixed;inset:0;pointer-events:none}
+#fpvX{position:absolute;width:46px;height:46px;transform:translate(-50%,-50%);border:2px solid #ff4a3a;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+#fpvX::before,#fpvX::after{content:"";position:absolute;background:#ff4a3a}#fpvX::before{left:50%;top:-12px;bottom:-12px;width:2px;margin-left:-1px}#fpvX::after{top:50%;left:-12px;right:-12px;height:2px;margin-top:-1px}
+#fpvD{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translateX(-50%);font-family:var(--f-disp);font-size:22px;font-weight:700;color:#ff6a5a;text-shadow:0 1px 3px #000}
+.fpvhint{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 200px);transform:translateX(-50%);font-size:12px;font-weight:600;background:rgba(0,0,0,.5);padding:6px 10px;border-radius:8px;white-space:nowrap}
+
+/* ---------- pannelli ---------- */
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:85%;overflow-y:auto;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);border-radius:16px 16px 0 0;
+  padding:16px var(--sr) calc(env(safe-area-inset-bottom,0px) + 16px) var(--sl)}
+.sheet .in{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:11px}
+#bdaT{font-family:var(--f-disp);font-weight:800;font-size:30px;line-height:1;letter-spacing:.03em;text-transform:uppercase}
+.good{color:var(--ok)}.bad{color:var(--red)}.mid{color:var(--brass)}
+#bdaList{margin:0;padding:0;list-style:none;display:grid;gap:5px}
+#bdaList li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);font-size:13px}
+#bdaList li span{color:var(--brass);font-weight:600;font-size:12px;text-align:right}#bdaList li.own span{color:var(--red)}
+#bdaNote{font-size:12.5px;color:var(--dim);line-height:1.5}#bdaNote b{color:var(--fg)}
+#endT{font-family:var(--f-disp);font-weight:800;font-size:40px;line-height:1;letter-spacing:.03em;text-transform:uppercase}
+#endStars{font-size:34px;letter-spacing:.15em;color:#4a4f45}#endStars i{font-style:normal}#endStars i.on{color:var(--brass)}
+.kv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.kv div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0}
+.kv small{display:block;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.kv b{font-family:var(--f-disp);font-size:21px}
+#endNote{font-size:12.5px;color:var(--dim);margin:0}
+#pause{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:30}
+#pause .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:8px;width:min(320px,100%)}
+#banner{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:25;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+#banner b{display:block;font-family:var(--f-disp);font-weight:800;font-size:clamp(30px,9vw,52px);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+#banner span{display:block;font-size:13px;color:#e6eadf;margin-top:4px;font-weight:600}
+#banner.show{animation:ban 1.8s ease both}
+@keyframes ban{0%{opacity:0;transform:translate(-50%,-40%)}15%,80%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0}}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 58px);transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;pointer-events:none;opacity:0;transition:opacity .3s;z-index:35;max-width:90vw;text-align:center}
+.crbox{margin-left:auto;font-size:12px;color:var(--dim);text-align:right}.crbox b{display:block;font-family:var(--f-disp);font-size:22px;color:var(--brass)}
+.mbtn .crv{font-size:14px;color:var(--brass);font-family:var(--f-ui)}
+.budget{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--dim)}.budget b{color:var(--fg)}
+.bbar{height:8px;border-radius:5px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}.bbar i{display:block;height:100%;background:var(--brass);transition:width .2s}.bbar i.over{background:var(--red)}
+#dmap{width:100%;height:min(42vh,360px);min-height:220px;display:block;border-radius:10px;border:1px solid var(--line);background:#1a1f1b;touch-action:none}
+.uc.cat small{color:var(--brass)}.uc.lock{opacity:.45}.uc.lock small{color:var(--dim)}
+.dpl{display:grid;gap:6px}.dpr{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel2);display:grid;gap:6px}.dpr.on{border-color:var(--brass);background:rgba(232,185,49,.1)}
+.dph{display:flex;align-items:center;gap:8px}.dph b{font-family:var(--f-disp);font-size:16px;color:var(--blue);min-width:34px}.dph span{flex:1;font-size:13px;font-weight:600}.dph em{font-style:normal;font-size:12px;color:var(--brass)}
+.rm{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:none;font-size:13px}
+.ams{display:flex;flex-wrap:wrap;gap:5px}.am{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}.am button{width:30px;height:28px;border:0;background:rgba(255,255,255,.06);font-weight:700}
+.am i{font-style:normal;font-size:11.5px;padding:0 8px;white-space:nowrap}.am i b{color:var(--cyan)}.am.lock{opacity:.5}
+.ars .btn{height:40px;font-size:13px}.okc{font-style:normal;font-size:12px;color:var(--ok);font-weight:600}
+.upr{display:flex!important;justify-content:space-between;align-items:center;gap:10px;padding:4px 0}.upr small{display:block;color:var(--dim);font-size:11px}.upr .btn{min-width:96px;flex:none}
+.dots{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}.dots s{width:9px;height:9px;border-radius:50%;border:1px solid var(--brass);display:inline-block}.dots s.on{background:var(--brass)}
+#endCr{font-size:14px;color:var(--brass)}#endCr b{font-family:var(--f-disp);font-size:24px}
+#defUI{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);transform:translateX(-50%);width:min(360px,calc(100% - 32px));background:rgba(13,18,16,.88);border:1px solid rgba(229,72,59,.6);border-radius:14px;padding:12px;display:grid;gap:8px;z-index:20;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.dtop b{display:block;font-family:var(--f-disp);font-size:20px;letter-spacing:.06em;color:#ff7a5a}.dtop span{font-size:11.5px;color:var(--dim)}
+.dbar{position:relative;height:14px;border-radius:7px;background:rgba(255,255,255,.08);overflow:hidden}.dbar .z{position:absolute;left:30%;width:50%;top:0;bottom:0;background:rgba(127,211,106,.35)}.dbar .m{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;background:#fff;border-radius:2px}
+#bIntc{height:50px;border-radius:12px;border:0;background:var(--red);color:#fff;font-family:var(--f-disp);font-weight:800;font-size:19px;letter-spacing:.08em}#bIntc:disabled{background:#4a3431;color:#a08884}
+.dh{font-size:10.5px;color:var(--dim);text-align:center}
+#rot{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;background:var(--ink);font-size:15px;color:var(--dim);z-index:60}
+@media (orientation:landscape) and (max-height:500px){#rot{display:flex}}
+@media (prefers-reduced-motion:reduce){#banner.show{animation:none}#loading .sp{animation:none}}
+</style>
+
+<canvas id="c"></canvas>
+<div id="fogov"></div><div id="flash"></div><div id="vig"></div><div id="flare"><i></i><i></i><i></i><i></i><i></i></div>
+<div id="tgt" hidden><i></i><span id="tgtd">BERSAGLIO</span></div>
+
+<!-- menu principale -->
+<div class="scr fade" id="scrMenu" hidden><div class="wrap">
+  <div><div class="eyebrow">Simulatore di artiglieria e missili</div><h1 class="logo">Balistica<span>Teatro operativo</span></h1></div>
+  <p class="tag">Comanda il 3° Reggimento della Repubblica di Valdara contro la Lega di Korvan. Calcola il tiro, correggi per il vento, individua il nemico prima che lui individui te.</p>
+  <div class="menu">
+    <button class="mbtn pri" id="mCamp"><b>Campagna</b><span>25 missioni · 7 teatri</span></button>
+    <button class="mbtn" id="mSkirm"><b>Battaglia</b><span>Contro l'IA, mappa a scelta</span></button>
+    <button class="mbtn" id="mRange"><b>Poligono</b><span>Tiro libero con ogni arma</span></button>
+    <button class="mbtn" id="mShop"><b>Negozio</b><span>Crediti <b class="crv num">0</b></span></button>
+    <div class="btns"><button class="mbtn" id="mArs"><b>Arsenale</b></button><button class="mbtn" id="mSet"><b>Opzioni</b></button></div>
+  </div>
+</div></div>
+
+<div class="scr solid" id="scrCamp" hidden><div class="wrap">
+  <div class="hdr"><button class="back" data-back="scrMenu" aria-label="Indietro">←</button><h2>Campagna</h2></div>
+  <div id="campList" class="wrap" style="gap:16px"></div>
+</div></div>
+
+<div class="scr fade" id="scrBrief" hidden><div class="wrap" style="margin-top:auto">
+  <div class="hdr"><button class="back" data-back="scrCamp" aria-label="Indietro">←</button><div><div class="eyebrow" id="brCh"></div><h2 id="brTitle"></h2></div></div>
+  <div class="chips" id="brChips"></div>
+  <p class="brief" id="brText"></p>
+  <div class="forces" id="brForces"></div>
+  <div class="newbox" id="brNew"></div>
+  <button class="btn pri" id="brStart" style="height:56px;font-size:17px">Inizia la missione</button>
+</div></div>
+
+<div class="scr solid" id="scrSkirm" hidden><div class="wrap">
+  <div class="hdr"><button class="back" data-back="scrMenu" aria-label="Indietro">←</button><h2>Battaglia</h2></div>
+  <p class="tag">Due schieramenti a confronto. Vince chi distrugge il posto comando avversario o tutti i suoi lanciatori.</p>
+  <div class="opt"><div class="eyebrow">Teatro</div><div class="seg" id="skBiome"></div></div>
+  <div class="opt"><div class="eyebrow">Meteo</div><div class="seg" id="skWx"></div></div>
+  <div class="opt"><div class="eyebrow">Ora</div><div class="seg" id="skTime"></div></div>
+  <div class="opt"><div class="eyebrow">Difficoltà</div><div class="seg" id="skDiff"></div></div>
+  <div class="opt"><div class="eyebrow">Dimensione delle forze</div><div class="seg" id="skSize"></div></div>
+  <p class="tag" style="font-size:12px">Nella schermata successiva scegli mezzi, munizioni e posizioni con un budget uguale a quello del nemico.</p>
+  <button class="btn pri" id="skStart" style="height:56px;font-size:17px">Prepara lo schieramento</button>
+</div></div>
+
+<div class="scr solid" id="scrRange" hidden><div class="wrap">
+  <div class="hdr"><button class="back" data-back="scrMenu" aria-label="Indietro">←</button><h2>Poligono</h2></div>
+  <p class="tag">Bersagli fissi a distanze crescenti, munizioni illimitate, nessuna risposta nemica.</p>
+  <div class="opt"><div class="eyebrow">Teatro</div><div class="seg" id="rgBiome"></div></div>
+  <div class="opt"><div class="eyebrow">Arma</div><div class="seg" id="rgWpn"></div></div>
+  <button class="btn pri" id="rgStart" style="height:56px;font-size:17px">Al poligono</button>
+</div></div>
+
+<div class="scr solid" id="scrDeploy" hidden><div class="wrap">
+  <div class="hdr"><button class="back" id="dpBack" aria-label="Indietro">←</button><div><div class="eyebrow">Battaglia · schieramento</div><h2>Le tue forze</h2></div></div>
+  <div class="budget"><div class="bbar"><i id="dpBar"></i></div><span id="dpBud"></span></div>
+  <div class="mapw"><canvas id="dmap"></canvas><div class="mapbtns"><button id="dpAuto" style="width:auto;padding:0 10px;font-size:12px">Disponi</button><button id="dpOut" aria-label="Riduci">−</button><button id="dpIn" aria-label="Ingrandisci">+</button></div></div>
+  <div class="eyebrow">Aggiungi mezzi</div><div class="strip" id="dpCat"></div>
+  <div class="eyebrow">Schieramento e munizioni</div><div id="dpList" class="dpl"></div>
+  <p class="tag" id="dpHint" style="font-size:12px"></p>
+  <button class="btn pri" id="dpGo" style="height:56px;font-size:17px">Inizia la battaglia</button>
+</div></div>
+
+<div class="scr solid" id="scrShop" hidden><div class="wrap">
+  <div class="hdr"><button class="back" data-back="scrMenu" aria-label="Indietro">←</button><h2>Negozio</h2><div class="crbox">Crediti <b class="crv num">0</b></div></div>
+  <div class="seg" id="shopTabs"><button data-t="units">Mezzi</button><button data-t="mun">Munizioni</button><button data-t="upg">Potenziamenti</button><button data-t="cr">Crediti</button></div>
+  <div id="shopList" class="wrap" style="gap:8px"></div>
+</div></div>
+
+<div class="scr solid" id="scrArs" hidden><div class="wrap">
+  <div class="hdr"><button class="back" data-back="scrMenu" aria-label="Indietro">←</button><h2>Arsenale</h2></div>
+  <div id="arsList" class="wrap" style="gap:8px"></div>
+</div></div>
+
+<div class="scr solid" id="scrSet" hidden><div class="wrap">
+  <div class="hdr"><button class="back" data-back="scrMenu" aria-label="Indietro">←</button><h2>Opzioni</h2></div>
+  <div class="opt"><div class="eyebrow">Qualità grafica</div><div class="seg" id="setQ"></div><p class="tag" style="font-size:12px">Alta attiva ombre dettagliate e bagliore delle esplosioni. Su telefoni meno recenti scegli Bassa.</p></div>
+  <div class="opt"><div class="eyebrow">Audio</div><div class="seg" id="setAud"></div></div>
+  <div class="opt"><div class="eyebrow">Attacchi nemici</div><div class="seg" id="setCin"></div></div>
+  <div class="opt"><div class="eyebrow">Difficoltà della campagna</div><div class="seg" id="setDiff"></div></div>
+  <button class="btn" id="setReset">Azzera i progressi</button>
+  <div id="setConfirm" hidden class="row2"><span class="tag">Cancellare stelle e missioni sbloccate?</span><button class="btn" id="setNo">Annulla</button><button class="btn pri" id="setYes">Azzera</button></div>
+</div></div>
+
+<!-- interfaccia di battaglia -->
+<div id="bUI" hidden>
+  <div id="bTop"><button class="ib" id="bMenuBtn" aria-label="Pausa">☰</button><div class="mid"><div id="bTurn">Turno 1</div><div id="bObj"></div></div><div id="bWx"></div></div>
+  <div id="bSheet"><div class="in">
+    <div class="mapw"><canvas id="tmap"></canvas><div class="mapbtns"><button id="mapTgt" aria-label="Centra sul bersaglio">◎</button><button id="mapOut" aria-label="Riduci">−</button><button id="mapIn" aria-label="Ingrandisci">+</button><button id="mapFit" aria-label="Mostra tutto">⤢</button></div></div>
+    <div class="strip" id="uStrip"></div>
+    <div class="strip" id="mRow"></div>
+    <div id="tInfo"></div>
+    <div id="gunCtl" class="gun">
+      <div><div class="k">Azimut</div><div class="v num" id="vAz">—</div></div>
+      <div class="adj"><button data-a="az" data-d="-1">−1°</button><button data-a="az" data-d="-0.1">−.1</button><button data-a="az" data-d="0.1">+.1</button><button data-a="az" data-d="1">+1°</button></div>
+      <div><div class="k">Alzo</div><div class="v num" id="vEl">—</div></div>
+      <div class="adj"><button data-a="el" data-d="-1">−1°</button><button data-a="el" data-d="-0.1">−.1</button><button data-a="el" data-d="0.1">+.1</button><button data-a="el" data-d="1">+1°</button></div>
+      <div><div class="k">Carica</div><div class="v num" id="vCh">—</div></div>
+      <div class="row2"><button class="tg" id="highT" style="padding:0 12px">Tiro curvo</button><button class="tg" id="ffeT" style="padding:0 12px">Efficacia ×3</button><button class="tg" id="adjReset" style="padding:0 12px">Azzera correzioni</button><span id="adjInfo"></span></div>
+      <canvas id="prof" style="grid-column:1/3"></canvas>
+    </div>
+    <div id="airCtl" class="row2" hidden><button class="tg" id="wpBtn" style="padding:0 12px;flex:1">Aggiungi punto di rotta</button><button class="tg" id="wpClr" style="padding:0 12px">Cancella rotta</button></div>
+    <div id="bHint"></div>
+    <div class="acts"><button class="btn" id="bRelo">Sposta pezzo</button><button class="btn" id="bPass">Passa turno</button><button id="bFire" disabled>FUOCO</button></div>
+  </div></div>
+</div>
+
+<div id="hud" hidden>
+  <div class="top">
+    <div class="bar"><span id="hWpn">OBICE</span><span class="st num" id="hSt">IN VOLO 0.0 s</span></div>
+    <div id="hMach" class="num"></div>
+    <div class="grid2">
+      <div class="blk c-traj"><h4>Traiettoria</h4><div class="row"><span class="big num" id="hDist">0 km</span><span class="big num" id="hAlt">0 m</span></div><div class="row"><span class="lab">distanza</span><span class="lab">quota s.l.m.</span></div><canvas id="chTraj"></canvas></div>
+      <div class="blk c-rho"><h4>Densità aria</h4><div class="big num" id="hRho">1.225 kg/m³</div><div class="lab">&nbsp;</div><canvas id="chRho"></canvas></div>
+    </div>
+  </div>
+  <div class="bot"><div class="grid2">
+    <div class="blk c-tmp"><h4>Temperatura</h4><div class="big num" id="hTmp">0 °C</div><div class="sub">&nbsp;</div><canvas id="chTmp"></canvas></div>
+    <div class="blk c-wind"><h4>Vento</h4><div class="big num" id="hWind">0 m/s</div><div class="sub num" id="hWsub">DA 0°</div><canvas id="chWind"></canvas></div>
+  </div></div>
+</div>
+<div id="fctl" hidden>
+  <div class="sg" id="spd"><button data-s="1">×1</button><button data-s="2">×2</button><button data-s="4">×4</button><button data-s="8">×8</button><button data-s="16">×16</button><button data-s="32">×32</button></div>
+  <button class="pill" id="bCam">Camera</button><button class="pill" id="bSkip">Salta ⏭</button>
+</div>
+<div id="defUI" hidden><div class="dtop"><b id="defT">MINACCIA IN ARRIVO</b><span id="defS"></span></div><div class="dbar" id="defBar"><i class="z"></i><i id="defM" class="m"></i></div><button id="bIntc" disabled>LANCIA INTERCETTORE</button><div class="dh">Lancia quando l'indicatore è nella zona verde: il tempismo aumenta la probabilità</div></div>
+<div id="fpv" hidden><div id="fpvX"></div><div id="fpvD"></div><div class="fpvhint">Trascina per guidare il drone sul bersaglio</div></div>
+
+<div class="sheet" id="bda" hidden><div class="in">
+  <div class="eyebrow" id="bdaWho"></div>
+  <div id="bdaT"></div>
+  <ul id="bdaList"></ul>
+  <div id="bdaNote"></div>
+  <div class="btns"><button class="btn" id="bdaCorr" hidden>Applica correzione</button><button class="btn pri" id="bdaNext" style="grid-column:-2/-1">Continua</button></div>
+</div></div>
+
+<div class="sheet" id="endScr" hidden><div class="in">
+  <div id="endT"></div><div id="endStars"></div><div id="endCr"></div>
+  <div class="kv" id="endStats"></div>
+  <p id="endNote"></p>
+  <button class="btn pri" id="endNext">Missione successiva</button>
+  <div class="btns"><button class="btn" id="endRetry">Riprova</button><button class="btn" id="endMenu">Menu</button></div>
+</div></div>
+
+<div id="pause" hidden><div class="box"><div class="eyebrow">Pausa</div><button class="btn pri" id="pResume">Riprendi</button><button class="btn" id="pRestart">Ricomincia</button><button class="btn" id="pQuit">Esci al menu</button></div></div>
+<div id="banner" hidden></div>
+<div id="toast"></div>
+<div id="loading"><div class="sp"></div><div id="loadTxt">Preparazione…</div></div>
+<div id="rot">Ruota il telefono in verticale per giocare.</div>
